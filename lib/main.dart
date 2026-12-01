@@ -49,8 +49,11 @@ class _RackShellState extends State<RackShell> {
     _controllers = List.generate(_urls.length, (i) {
       return WebViewController()
         ..setJavaScriptMode(JavaScriptMode.unrestricted)
+        // Paksa jadi PC Windows
+        ..setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36')
         ..setBackgroundColor(const Color(0xFF050505))
-        ..setUserAgent('Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36')
+        // Biar bisa zoom (desktop mode)
+        ..enableZoom(true)
         ..setNavigationDelegate(
           NavigationDelegate(
             onProgress: (int progress) {
@@ -68,25 +71,16 @@ class _RackShellState extends State<RackShell> {
       extendBody: true,
       body: Stack(
         children: [
-          // BACKGROUND ANIME (Ganti file di assets/anime_bg.jpg)
           Positioned.fill(
             child: Image.asset(
               'assets/anime_bg.jpg',
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0xFF0F0C29), Color(0xFF302B63), Color(0xFF24243E)],
-                  ),
-                ),
-              ),
+              errorBuilder: (_, __, ___) => Container(color: const Color(0xFF050505)), // Gak ada kotak ijo lagi
             ),
           ),
-          Positioned.fill(child: Container(color: Colors.black.withOpacity(0.75))),
+          // Overlay lebih gelap biar gak norak
+          Positioned.fill(child: Container(color: Colors.black.withOpacity(0.85))),
           
-          // WEBVIEW LAYER
           SafeArea(
             child: IndexedStack(
               index: _index,
@@ -94,7 +88,6 @@ class _RackShellState extends State<RackShell> {
             ),
           ),
 
-          // LOADING BAR (Biar gak dikira hang)
           if (_progress[_index] < 100)
             Positioned(
               top: 0, left: 0, right: 0,
@@ -108,7 +101,6 @@ class _RackShellState extends State<RackShell> {
         ],
       ),
       
-      // NAVBAR CYBER GLASS
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
         child: ClipRRect(
