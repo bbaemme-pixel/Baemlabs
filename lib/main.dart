@@ -1,8 +1,8 @@
 import 'dart:io';
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import 'package:liquid_glass_bridge/liquid_glass_bridge.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,17 +14,14 @@ class BaemLabsApp extends StatelessWidget {
   const BaemLabsApp({super.key});
   @override
   Widget build(BuildContext context) {
-    return LiquidGlassTheme(
-      data: LiquidGlassThemeData(platformStyle: LiquidGlassPresets.adaptive),
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          brightness: Brightness.dark,
-          scaffoldBackgroundColor: const Color(0xFF0A0A0F),
-          fontFamily: 'sans-serif',
-        ),
-        home: const RackShell(),
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: const Color(0xFF0A0A0F),
+        fontFamily: 'sans-serif',
       ),
+      home: const RackShell(),
     );
   }
 }
@@ -70,6 +67,7 @@ class _RackShellState extends State<RackShell> {
               errorBuilder: (_, __, ___) => Container(color: const Color(0xFF0A0A0F)),
             ),
           ),
+          // Overlay gelap biar teks kebaca
           Positioned.fill(child: Container(color: Colors.black.withOpacity(0.45))),
           SafeArea(
             child: IndexedStack(
@@ -81,20 +79,25 @@ class _RackShellState extends State<RackShell> {
       ),
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-        child: LiquidGlassSurface(
-          mode: LiquidGlassMode.auto,
-          quality: LiquidGlassQuality.medium,
+        child: ClipRRect(
           borderRadius: BorderRadius.circular(28),
-          blurSigma: 22,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _navItem(Icons.music_note, 'TikTok', 0),
-                _navItem(Icons.chat, 'WA', 1),
-                _navItem(Icons.upload, 'Studio', 2),
-              ],
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: Colors.white.withOpacity(0.2), width: 1.5),
+              ),
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  _navItem(Icons.music_note, 'TikTok', 0),
+                  _navItem(Icons.chat, 'WA', 1),
+                  _navItem(Icons.upload, 'Studio', 2),
+                ],
+              ),
             ),
           ),
         ),
