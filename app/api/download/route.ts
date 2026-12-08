@@ -6,7 +6,7 @@ export async function GET(req: NextRequest) {
   const url = req.nextUrl.searchParams.get("url");
   if (!url) return NextResponse.json({ error: "missing url" }, { status: 400 });
 
-  const backend = process.env.YTDLP_BACKEND;
+  const backend = "https://baemlabs-production.up.railway.app";
   if (!backend) {
     return NextResponse.json({
       title: "demo — backend belum diset",

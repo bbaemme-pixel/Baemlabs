@@ -1,0 +1,4 @@
+cd ~/baemlabs
+git add backend/railway.toml
+git commit -m "add railway config"
+git push
