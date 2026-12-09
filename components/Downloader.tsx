@@ -25,7 +25,7 @@ export default function Downloader() {
 
   const handleDownload = async () => {
     if (!info) return;
-    const opt = info.options.find(o => o.quality === res) || info.options[info.options.length - 1];
+    const opt = info.options.find(o => o.quality === res) || info.options[0];
     setStatus("downloading");
     try {
       await downloadFile(opt.url, `${info.title}-${res}.mp4`);
