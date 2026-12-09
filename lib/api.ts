@@ -10,11 +10,7 @@ export async function fetchVideoInfo(url: string): Promise<{ title: string; thum
 }
 
 export async function downloadFile(url: string, filename: string) {
-  // Kalau URL dari CDN mentah (tiktok/ig), tembak ke endpoint /download Railway biar digabung audionya
-  if (url.includes("tiktok") || url.includes("instagram") || url.includes("cdn")) {
-    window.open(`${BACKEND_URL}/download?url=${encodeURIComponent(url)}`, "_blank");
-  } else {
-    // Kalau URL udah dari backend (fallback), langsung buka
-    window.open(url, "_blank");
-  }
+  // Kita bypass Vercel, langsung tembak ke Railway untuk proses download
+  const targetUrl = `${BACKEND_URL}/download?url=${encodeURIComponent(url)}`;
+  window.open(targetUrl, "_blank");
 }

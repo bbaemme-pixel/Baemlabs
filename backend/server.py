@@ -27,9 +27,9 @@ def info():
             data = ydl.extract_info(url, download=False)
             
         formats = []
-        # Ambil format yang punya audio & video sekaligus
+        # Ambil format yang punya video (bukan audio doang)
         for f in data.get("formats", []):
-            if f.get("vcodec") != "none" and f.get("acodec") != "none":
+            if f.get("vcodec") != "none":
                 formats.append({
                     "label": f.get("format_note") or (f.get("height") and f"{f['height']}p") or "Video",
                     "quality": (f.get("height") and f"{f['height']}p") or "video",
@@ -37,7 +37,6 @@ def info():
                     "url": f.get("url")
                 })
                 
-        # Kalau gak ada format gabungan, kasih link ke endpoint download backend
         if not formats:
              formats.append({
                 "label": "Video (Server)",
@@ -52,23 +51,31 @@ def info():
 
 @app.route("/download")
 def download():
-    url = request.args.get("url")
-    if not url: return jsonify({"error": "missing url"}), 400
+    # Rute ini sekarang khusus buat download video berdasarkan URL VIDEO mentah
+    video_url = request.args.get("url")
+    if not video_url: return jsonify({"error": "missing url"}), 400
 
     temp_dir = tempfile.mkdtemp()
-    opts = YDL_OPTS.copy()
-    opts.update({
-        "format": "bestvideo+bestaudio/best",
-        "merge_output_format": "mp4",
-        "outtmpl": os.path.join(temp_dir, "video.%(ext)s")
-    })
+    opts = {
+        "quiet": True,
+        "no_warnings": True,
+        "nocheckcertificate": True,
+        "http_headers": {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"}
+    }
 
     try:
         with yt_dlp.YoutubeDL(opts) as ydl:
-            info = ydl.extract_info(url, download=True)
-            filepath = ydl.prepare_filename(info)
-            if not filepath.endswith('.mp4'):
-                filepath = filepath.rsplit('.', 1)[0] + '.mp4'
+            # Download file dari URL mentah
+            filename = ydl.urlopen(video_url).headers.get('Content-Disposition', 'video.mp4')
+            # ... proses download file ke temp ... (ini tricky kalau pake yt-dlp buat URL mentah)
+            # Kita pake requests aja buat URL mentah
+            import requests
+            r = requests.get(video_url, stream=True)
+            r.raise_for_status()
+            filepath = os.path.join(temp_dir, "video.mp4")
+            with open(filepath, 'wb') as f:
+                for chunk in r.iter_content(chunk_size=8192):
+                    f.write(chunk)
 
         if os.path.exists(filepath):
             return send_file(filepath, mimetype="video/mp4", as_attachment=True, download_name="video.mp4")
