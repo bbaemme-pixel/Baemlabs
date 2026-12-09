@@ -10,13 +10,9 @@ export async function fetchVideoInfo(url: string): Promise<{ title: string; thum
 }
 
 export async function downloadFile(url: string, filename: string) {
-  // Kalau linknya dari Railway, tembak langsung. Kalau bukan, tembak ke backend.
-  const targetUrl = url.includes('railway.app') ? url : `${BACKEND_URL}/download?url=${encodeURIComponent(url)}`;
+  // Kita bypass Vercel, langsung tembak ke Railway untuk proses download & gabung audio
+  const targetUrl = `${BACKEND_URL}/download?url=${encodeURIComponent(url)}`;
   
-  const a = document.createElement("a");
-  a.href = targetUrl;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
+  // Pakai window.open biar browser yang nge-handle download-nya langsung
+  window.open(targetUrl, "_blank");
 }
