@@ -8,7 +8,12 @@ export async function GET(req: NextRequest) {
 
   const backend = "https://baemlabs-production.up.railway.app";
 
-  const r = await fetch(`${backend}/info?url=${encodeURIComponent(url)}`);
-  const data = await r.json();
-  return NextResponse.json(data);
+  try {
+    const r = await fetch(`${backend}/info?url=${encodeURIComponent(url)}`);
+    if (!r.ok) throw new Error("backend error");
+    const data = await r.json();
+    return NextResponse.json(data);
+  } catch (error) {
+    return NextResponse.json({ error: "gagal mengambil data" }, { status: 500 });
+  }
 }
